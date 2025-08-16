@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DLCF Post UTME Mock CBT</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.05) 10px,
+                rgba(255,255,255,0.05) 20px
+            );
+            animation: move 20s linear infinite;
+        }
+        
+        @keyframes move {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: white;
+            color: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .subject-btn {
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .subject-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subject-btn.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .question-nav {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 8px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 12px;
+        }
+        
+        .nav-btn {
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-btn.current {
+            background: #ffc107;
+            color: white;
+            border-color: #ffc107;
+        }
+        
+        .nav-btn.answered {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+        
+        .question-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+        
+        .question-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            accent-color: #667eea;
+        }
+        
+        .timer {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 18px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+        
+        .timer.warning {
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .result-breakdown {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+        }
+        
+        .subject-result {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 10px;
+        }
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .admin-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .admin-table td {
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .admin-table tr:nth-child(even) {
+            background: rgba(102, 126, 234, 0.02);
+        }
+        
+        .admin-table tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+        
+        .alert-error {
+            background: rgba(220, 53, 69, 0.1);
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+        
+        .alert-success {
+            background: rgba(40, 167, 69, 0.1);
+            color: #155724;
+            border-left-color: #28a745;
+        }
+        
+        .floating-admin {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 25px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .floating-admin:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 50px;
+            height: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 50px;
+            transition: width 0.3s ease;
+        }
+        
+        .correction-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #667eea;
+        }
+        
+        .correction-item.wrong {
+            border-left-color: #dc3545;
+            background: rgba(220, 53, 69, 0.02);
+        }
+        
+        .correction-item.correct {
+            border-left-color: #28a745;
+            background: rgba(40, 167, 69, 0.02);
+        }
+        
+        .option-correction {
+            padding: 10px 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .option-correction.correct-answer {
+            background: rgba(40, 167, 69, 0.1);
+            color: #155724;
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+        
+        .option-correction.user-answer {
+            background: rgba(220, 53, 69, 0.1);
+            color: #721c24;
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+        
+        .tab-navigation {
+            display: flex;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 30px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .subject-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .question-nav {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-table {
+                font-size: 14px;
+            }
+            
+            .admin-table th,
+            .admin-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const CBTSystem = () => {
+            const [currentPage, setCurrentPage] = useState('auth');
+            const [exam, setExam] = useState({
+                questions: [],
+                answers: {},
+                current: 0,
+                startTime: null,
+                timeRemaining: 30 * 60,
+                studentData: null,
+                timer: null,
+                showCorrection: false
+            });
+            const [adminData, setAdminData] = useState({
+                isLoggedIn: false,
+                students: [],
+                results: []
+            });
+
+            const SUBJECTS = [
+                "English", "Mathematics", "Physics", "Chemistry", "Biology", 
+                "Economics", "Government", "Literature", "CRS"
+            ];
+
+            // Enhanced questions bank with more subjects
+            const QUESTIONS_BANK = [
+                // English Questions (1-10)
+                {
+                    id: 1,
+                    subject: "English",
+                    text: "Choose the option that best completes the gap: 'The student's unrest resulted _____ the expulsion of the ringleaders.'",
+                    options: ["to", "in", "from", "with"],
+                    answer: "B"
+                },
+                {
+                    id: 2,
+                    subject: "English", 
+                    text: "Choose the option opposite in meaning to the underlined word: 'The handsome profit made Mrs. Uba stop complaining.'",
+                    options: ["ugly", "meager", "modest", "lowly"],
+                    answer: "B"
+                },
+                {
+                    id: 3,
+                    subject: "English",
+                    text: "Choose the correct option: 'It pays to be firm rather than _____ in a case like this.'",
+                    options: ["flexible", "frank", "irresponsible", "careless"],
+                    answer: "A"
+                },
+                {
+                    id: 4,
+                    subject: "English",
+                    text: "Complete the sentence: 'One very important aspect of human relationship is _____ trust'",
+                    options: ["communal", "individual", "mutual", "personal"],
+                    answer: "C"
+                },
+                {
+                    id: 5,
+                    subject: "English",
+                    text: "Choose the best option: 'The committee is charged with finding a _____ solution to the crisis'",
+                    options: ["lengthy", "current", "lasting", "strong"],
+                    answer: "C"
+                },
+                {
+                    id: 6,
+                    subject: "English",
+                    text: "Fill in the gap: 'We are worried by the _____ that exists between the two factions of the party'",
+                    options: ["distraction", "commotion", "confusion", "rivalry"],
+                    answer: "D"
+                },
+                {
+                    id: 7,
+                    subject: "English",
+                    text: "Choose the correct preposition: 'Since childhood I have always had a passion _____ music.'",
+                    options: ["on", "in", "for", "about"],
+                    answer: "C"
+                },
+                {
+                    id: 8,
+                    subject: "English",
+                    text: "Complete the simile: 'Her gown is as green as:'",
+                    options: ["grace", "grass", "flag", "butter"],
+                    answer: "B"
+                },
+                {
+                    id: 9,
+                    subject: "English",
+                    text: "Choose the word opposite in meaning to 'Above':",
+                    options: ["Over", "Below", "High", "Low"],
+                    answer: "B"
+                },
+                {
+                    id: 10,
+                    subject: "English",
+                    text: "Choose the opposite of 'Liberty':",
+                    options: ["Freedom", "Captivity", "Stadium", "Guilty"],
+                    answer: "B"
+                },
+
+                // Mathematics Questions (11-20)
+                {
+                    id: 11,
+                    subject: "Mathematics",
+                    text: "Find the slope of the curve y = 2x² + 5x - 3 at (1,4)",
+                    options: ["4", "0", "7", "9"],
+                    answer: "D"
+                },
+                {
+                    id: 12,
+                    subject: "Mathematics",
+                    text: "Determine the maximum value of y = 3x² - x³",
+                    options: ["0", "2", "4", "6"],
+                    answer: "C"
+                },
+                {
+                    id: 13,
+                    subject: "Mathematics",
+                    text: "The mean of 30, 56, 31, 55, 43 and 44 is how much less than the median?",
+                    options: ["0.35", "0.50", "0.33", "0.17"],
+                    answer: "B"
+                },
+                {
+                    id: 14,
+                    subject: "Mathematics",
+                    text: "Find the remainder when 3x³ + 5x² - 11x + 4 is divided by x + 3",
+                    options: ["4", "1", "-1", "-4"],
+                    answer: "B"
+                },
+                {
+                    id: 15,
+                    subject: "Mathematics",
+                    text: "The mean of the numbers 3, 6, 4, x and 7 is 5. Find the standard deviation.",
+                    options: ["√2", "√3", "2", "3"],
+                    answer: "A"
+                },
+                {
+                    id: 16,
+                    subject: "Mathematics",
+                    text: "In how many ways can 6 coloured chalks be arranged if 2 are of the same colour?",
+                    options: ["60", "120", "240", "360"],
+                    answer: "D"
+                },
+                {
+                    id: 17,
+                    subject: "Mathematics",
+                    text: "If the mean of five consecutive integers is 30, find the largest of the numbers",
+                    options: ["28", "30", "32", "40"],
+                    answer: "C"
+                },
+                {
+                    id: 18,
+                    subject: "Mathematics",
+                    text: "A bag contains 5 black, 4 white and x red marbles. If the probability of picking a red marble is 2/5, find x.",
+                    options: ["8", "10", "4", "6"],
+                    answer: "D"
+                },
+                {
+                    id: 19,
+                    subject: "Mathematics",
+                    text: "Find the roots of x³ - 2x² - 5x + 6 = 0",
+                    options: ["1, 2, -3", "-1, 2, 3", "1, 2, 3", "1, -2, 3"],
+                    answer: "B"
+                },
+                {
+                    id: 20,
+                    subject: "Mathematics",
+                    text: "Express 65 to 3 significant figures",
+                    options: ["6500", "650", "6.50 × 10¹", "65.0"],
+                    answer: "D"
+                },
+
+                // Physics Questions (21-30)
+                {
+                    id: 21,
+                    subject: "Physics",
+                    text: "A metal cube of surface area 0.135m² has a density of 9.0×10³ kgm⁻³. The mass of the cube is",
+                    options: ["1.2 × 10³ kg", "66.7 kg", "30.4 kg", "11.5 kg"],
+                    answer: "C"
+                },
+                {
+                    id: 22,
+                    subject: "Physics",
+                    text: "Which of the following are true of the resistance thermometer?",
+                    options: ["It involves the use of a wheatstone bridge", "It has very fast response time", "It is useful for temperature measurement", "All of the above"],
+                    answer: "C"
+                },
+                {
+                    id: 23,
+                    subject: "Physics",
+                    text: "Because of the anomalous expansion of water:",
+                    options: ["The density of water is least at 4°C", "1g of ice at 0°C has larger volume than 1g of water at 4°C", "Water has negative coefficient of expansion between 0°C and 4°C", "All of the above"],
+                    answer: "B"
+                },
+                {
+                    id: 24,
+                    subject: "Physics",
+                    text: "An electric device is rated 2000W, 250V. The correct fuse rating is:",
+                    options: ["8A", "9A", "7A", "6A"],
+                    answer: "A"
+                },
+                {
+                    id: 25,
+                    subject: "Physics",
+                    text: "The wavelength of the first overtone of a closed pipe of length 33cm is:",
+                    options: ["44cm", "33cm", "22cm", "17cm"],
+                    answer: "A"
+                },
+                {
+                    id: 26,
+                    subject: "Physics",
+                    text: "Non-luminous objects can be seen because they:",
+                    options: ["are polished", "are near", "reflect light", "emit light"],
+                    answer: "C"
+                },
+                {
+                    id: 27,
+                    subject: "Physics",
+                    text: "The correct unit of density is:",
+                    options: ["kgm⁻³", "kgm⁻¹", "kgm³", "kgm⁻²"],
+                    answer: "A"
+                },
+                {
+                    id: 28,
+                    subject: "Physics",
+                    text: "One of the properties of gamma rays is that they are:",
+                    options: ["negatively charged", "massive", "neutral", "positively charged"],
+                    answer: "C"
+                },
+                {
+                    id: 29,
+                    subject: "Physics",
+                    text: "The process whereby molecules of different substances move randomly is called:",
+                    options: ["surface tension", "diffusion", "capillary", "osmosis"],
+                    answer: "B"
+                },
+                {
+                    id: 30,
+                    subject: "Physics",
+                    text: "A thin converging lens has a power of 4.0 diopters. Its focal length is:",
+                    options: ["0.25m", "0.03m", "5.00m", "2.50m"],
+                    answer: "A"
+                },
+
+                // Chemistry Questions (31-40)
+                {
+                    id: 31,
+                    subject: "Chemistry",
+                    text: "Stainless steel is an alloy of:",
+                    options: ["Carbon, iron and lead", "Carbon, iron and chromium", "Carbon, iron and copper", "Carbon and iron only"],
+                    answer: "B"
+                },
+                {
+                    id: 32,
+                    subject: "Chemistry",
+                    text: "Solutions X, Y and Z have pH values of 3.0, 5.0 and 9.0 respectively. Which statement is correct?",
+                    options: ["All solutions are acidic", "All solutions are basic", "Y and Z are more acidic than water", "Z is the least acidic"],
+                    answer: "D"
+                },
+                {
+                    id: 33,
+                    subject: "Chemistry",
+                    text: "A molar solution of caustic soda is prepared by dissolving:",
+                    options: ["40g NaOH in 100g of water", "40g NaOH in 1000g of water", "40g NaOH in 1dm³ of solution", "20g NaOH in 500g of solution"],
+                    answer: "C"
+                },
+                {
+                    id: 34,
+                    subject: "Chemistry",
+                    text: "Water is said to be hard if it:",
+                    options: ["easily forms ice", "contains dissolved salts", "forms insoluble scum with soap", "contains sodium ions"],
+                    answer: "C"
+                },
+                {
+                    id: 35,
+                    subject: "Chemistry",
+                    text: "The movement of liquid molecules from liquid surface into gaseous phase is:",
+                    options: ["Brownian motion", "condensation", "evaporation", "liquefaction"],
+                    answer: "C"
+                },
+                {
+                    id: 36,
+                    subject: "Chemistry",
+                    text: "Ammonia gas is normally dried with:",
+                    options: ["concentrated sulphuric acid", "quicklime", "anhydrous calcium chloride", "magnesium sulphate"],
+                    answer: "B"
+                },
+                {
+                    id: 37,
+                    subject: "Chemistry",
+                    text: "The shape of the s-orbital is:",
+                    options: ["spherical", "elliptical", "spiral", "circular"],
+                    answer: "A"
+                },
+                {
+                    id: 38,
+                    subject: "Chemistry",
+                    text: "In the electrolysis of brine, the anode is:",
+                    options: ["platinum", "copper", "zinc", "carbon"],
+                    answer: "D"
+                },
+                {
+                    id: 39,
+                    subject: "Chemistry",
+                    text: "The allotrope of carbon used in sugar decolourization is:",
+                    options: ["graphite", "soot", "charcoal", "lampblack"],
+                    answer: "C"
+                },
+                {
+                    id: 40,
+                    subject: "Chemistry",
+                    text: "Vulcanization involves the removal of:",
+                    options: ["a monomer", "single bonds", "double bonds", "a polymer"],
+                    answer: "C"
+                },
+
+                // Biology Questions (41-50)
+                {
+                    id: 41,
+                    subject: "Biology",
+                    text: "Which path does sound entering the human ear follow?",
+                    options: ["oval window → ossicles → eardrum", "eardrum → oval window → ossicles", "ossicles → eardrum → oval window", "eardrum → ossicles → oval window"],
+                    answer: "D"
+                },
+                {
+                    id: 42,
+                    subject: "Biology",
+                    text: "The activity of ptyalin is likely to decrease with an increase in:",
+                    options: ["oxygen", "starch", "protein", "acid"],
+                    answer: "D"
+                },
+                {
+                    id: 43,
+                    subject: "Biology",
+                    text: "An individual in the AB blood group is a universal recipient because:",
+                    options: ["red blood cells do not carry antigens", "red blood cells carry antigen A", "red blood cells carry antigen B", "there are no A and B antibodies in serum"],
+                    answer: "D"
+                },
+                {
+                    id: 44,
+                    subject: "Biology",
+                    text: "Neurons that receive stimuli from body organs are called:",
+                    options: ["sensory neurons", "efferent neurons", "motor neurons", "relay neurons"],
+                    answer: "A"
+                },
+                {
+                    id: 45,
+                    subject: "Biology",
+                    text: "A population is defined as organisms that:",
+                    options: ["behave in the same way", "interbreed freely", "are found in same habitat", "eat the same food"],
+                    answer: "B"
+                },
+                {
+                    id: 46,
+                    subject: "Biology",
+                    text: "In a predator food chain, organisms become progressively:",
+                    options: ["smaller and more numerous", "equal in number and size", "larger and fewer", "parasitized"],
+                    answer: "C"
+                },
+                {
+                    id: 47,
+                    subject: "Biology",
+                    text: "In a bean seed, water absorption during germination is through the:",
+                    options: ["hilum", "micropyle", "testa", "plumule"],
+                    answer: "B"
+                },
+                {
+                    id: 48,
+                    subject: "Biology",
+                    text: "In the mammalian male reproductive system, the part that serves as passage for both urine and semen is:",
+                    options: ["bladder", "ureter", "seminal vesicle", "urethra"],
+                    answer: "D"
+                },
+                {
+                    id: 49,
+                    subject: "Biology",
+                    text: "Growth hormone is secreted in which part of the body?",
+                    options: ["waist region", "gonads", "neck region", "head region"],
+                    answer: "D"
+                },
+                {
+                    id: 50,
+                    subject: "Biology", 
+                    text: "The most effective method of dealing with non-biodegradable pollutants is:",
+                    options: ["dumping", "burying", "incineration", "recycling"],
+                    answer: "D"
+                },
+
+                // Economics Questions (51-60)
+                {
+                    id: 51,
+                    subject: "Economics",
+                    text: "The law of demand states that:",
+                    options: ["price and quantity demanded are directly related", "price and quantity demanded are inversely related", "demand is always constant", "supply determines demand"],
+                    answer: "B"
+                },
+                {
+                    id: 52,
+                    subject: "Economics",
+                    text: "What is opportunity cost?",
+                    options: ["the cost of the next best alternative foregone", "the total cost of production", "the cost of raw materials", "the cost of labor only"],
+                    answer: "A"
+                },
+                {
+                    id: 53,
+                    subject: "Economics",
+                    text: "In a market economy, prices are determined by:",
+                    options: ["government regulation", "supply and demand forces", "producers only", "consumers only"],
+                    answer: "B"
+                },
+                {
+                    id: 54,
+                    subject: "Economics",
+                    text: "Which of the following is NOT a factor of production?",
+                    options: ["land", "labor", "capital", "profit"],
+                    answer: "D"
+                },
+                {
+                    id: 55,
+                    subject: "Economics",
+                    text: "Inflation is characterized by:",
+                    options: ["falling prices", "rising prices", "constant prices", "fluctuating exchange rates"],
+                    answer: "B"
+                },
+                {
+                    id: 56,
+                    subject: "Economics",
+                    text: "The elasticity of demand measures:",
+                    options: ["responsiveness of quantity demanded to price changes", "total demand in the market", "production capacity", "supply flexibility"],
+                    answer: "A"
+                },
+                {
+                    id: 57,
+                    subject: "Economics",
+                    text: "What is GDP?",
+                    options: ["Government Domestic Product", "Gross Domestic Product", "General Development Plan", "Global Distribution Process"],
+                    answer: "B"
+                },
+                {
+                    id: 58,
+                    subject: "Economics",
+                    text: "A monopoly exists when:",
+                    options: ["there are many sellers", "there is only one seller", "there are two sellers", "there are government controls"],
+                    answer: "B"
+                },
+                {
+                    id: 59,
+                    subject: "Economics",
+                    text: "The central bank's primary function is to:",
+                    options: ["control money supply", "provide loans to individuals", "run commercial banks", "collect taxes"],
+                    answer: "A"
+                },
+                {
+                    id: 60,
+                    subject: "Economics",
+                    text: "Which economic system allows private ownership?",
+                    options: ["socialism", "communism", "capitalism", "feudalism"],
+                    answer: "C"
+                },
+
+                // Government Questions (61-70)
+                {
+                    id: 61,
+                    subject: "Government",
+                    text: "Democracy is defined as:",
+                    options: ["rule by the military", "rule by the wealthy", "rule by the people", "rule by one person"],
+                    answer: "C"
+                },
+                {
+                    id: 62,
+                    subject: "Government",
+                    text: "The separation of powers divides government into:",
+                    options: ["two branches", "three branches", "four branches", "five branches"],
+                    answer: "B"
+                },
+                {
+                    id: 63,
+                    subject: "Government",
+                    text: "Which is NOT a function of the legislature?",
+                    options: ["making laws", "interpreting laws", "representing constituencies", "oversight of executive"],
+                    answer: "B"
+                },
+                {
+                    id: 64,
+                    subject: "Government",
+                    text: "A federal system of government features:",
+                    options: ["power concentrated at the center", "power shared between levels", "no local government", "military rule"],
+                    answer: "B"
+                },
+                {
+                    id: 65,
+                    subject: "Government",
+                    text: "The rule of law means:",
+                    options: ["lawyers make all decisions", "everyone is equal before the law", "laws can be ignored", "only the rich follow laws"],
+                    answer: "B"
+                },
+                {
+                    id: 66,
+                    subject: "Government",
+                    text: "Civil rights are:",
+                    options: ["rights of soldiers", "rights of citizens", "rights of foreigners", "rights of politicians"],
+                    answer: "B"
+                },
+                {
+                    id: 67,
+                    subject: "Government",
+                    text: "The judiciary's main function is to:",
+                    options: ["make laws", "interpret laws", "execute laws", "ignore laws"],
+                    answer: "B"
+                },
+                {
+                    id: 68,
+                    subject: "Government",
+                    text: "In a presidential system:",
+                    options: ["the president is ceremonial", "the president is head of government", "there is no president", "parliament chooses the president"],
+                    answer: "B"
+                },
+                {
+                    id: 69,
+                    subject: "Government",
+                    text: "Constitutional government means:",
+                    options: ["government without limits", "government limited by constitution", "government by constitution writers", "no government"],
+                    answer: "B"
+                },
+                {
+                    id: 70,
+                    subject: "Government",
+                    text: "Political parties function to:",
+                    options: ["organize entertainment", "contest elections", "run businesses", "control media"],
+                    answer: "B"
+                },
+
+                // Literature Questions (71-80)
+                {
+                    id: 71,
+                    subject: "Literature",
+                    text: "A metaphor is:",
+                    options: ["a direct comparison using 'like' or 'as'", "an indirect comparison", "a sound device", "a rhyme scheme"],
+                    answer: "B"
+                },
+                {
+                    id: 72,
+                    subject: "Literature",
+                    text: "The main character in a story is called the:",
+                    options: ["antagonist", "protagonist", "narrator", "author"],
+                    answer: "B"
+                },
+                {
+                    id: 73,
+                    subject: "Literature",
+                    text: "Irony occurs when:",
+                    options: ["everything goes as expected", "the opposite of what's expected happens", "characters are happy", "the story ends"],
+                    answer: "B"
+                },
+                {
+                    id: 74,
+                    subject: "Literature",
+                    text: "A sonnet traditionally has:",
+                    options: ["12 lines", "14 lines", "16 lines", "18 lines"],
+                    answer: "B"
+                },
+                {
+                    id: 75,
+                    subject: "Literature",
+                    text: "The setting of a story refers to:",
+                    options: ["the main character", "the plot", "time and place", "the theme"],
+                    answer: "C"
+                },
+                {
+                    id: 76,
+                    subject: "Literature",
+                    text: "Alliteration is:",
+                    options: ["repetition of vowel sounds", "repetition of consonant sounds", "rhyming words", "rhythm in poetry"],
+                    answer: "B"
+                },
+                {
+                    id: 77,
+                    subject: "Literature",
+                    text: "The climax of a story is:",
+                    options: ["the beginning", "the turning point", "the end", "the middle"],
+                    answer: "B"
+                },
+                {
+                    id: 78,
+                    subject: "Literature",
+                    text: "Symbolism in literature means:",
+                    options: ["using simple language", "objects represent ideas", "writing symbols", "mathematical symbols"],
+                    answer: "B"
+                },
+                {
+                    id: 79,
+                    subject: "Literature",
+                    text: "A soliloquy is:",
+                    options: ["a conversation between two people", "a character speaking alone", "a group discussion", "narrator's comments"],
+                    answer: "B"
+                },
+                {
+                    id: 80,
+                    subject: "Literature",
+                    text: "The theme of a literary work is:",
+                    options: ["the plot summary", "the main idea or message", "the characters", "the setting"],
+                    answer: "B"
+                },
+
+                // CRS Questions (81-90)
+                {
+                    id: 81,
+                    subject: "CRS",
+                    text: "According to Christianity, Jesus Christ is:",
+                    options: ["a prophet only", "the Son of God", "an ordinary man", "an angel"],
+                    answer: "B"
+                },
+                {
+                    id: 82,
+                    subject: "CRS",
+                    text: "The first book in the Bible is:",
+                    options: ["Exodus", "Genesis", "Leviticus", "Matthew"],
+                    answer: "B"
+                },
+                {
+                    id: 83,
+                    subject: "CRS",
+                    text: "How many disciples did Jesus choose?",
+                    options: ["10", "11", "12", "13"],
+                    answer: "C"
+                },
+                {
+                    id: 84,
+                    subject: "CRS",
+                    text: "The Ten Commandments were given to:",
+                    options: ["Abraham", "Moses", "David", "Solomon"],
+                    answer: "B"
+                },
+                {
+                    id: 85,
+                    subject: "CRS",
+                    text: "Easter celebrates:",
+                    options: ["Jesus' birth", "Jesus' baptism", "Jesus' resurrection", "Jesus' ascension"],
+                    answer: "C"
+                },
+                {
+                    id: 86,
+                    subject: "CRS",
+                    text: "The last book of the Bible is:",
+                    options: ["Jude", "Revelation", "3 John", "Malachi"],
+                    answer: "B"
+                },
+                {
+                    id: 87,
+                    subject: "CRS",
+                    text: "Jesus was born in:",
+                    options: ["Jerusalem", "Nazareth", "Bethlehem", "Capernaum"],
+                    answer: "C"
+                },
+                {
+                    id: 88,
+                    subject: "CRS",
+                    text: "The garden where Jesus prayed before his arrest was:",
+                    options: ["Eden", "Gethsemane", "Olivet", "Galilee"],
+                    answer: "B"
+                },
+                {
+                    id: 89,
+                    subject: "CRS",
+                    text: "The apostle known as 'the rock' was:",
+                    options: ["John", "James", "Peter", "Andrew"],
+                    answer: "C"
+                },
+                {
+                    id: 90,
+                    subject: "CRS",
+                    text: "Christmas celebrates:",
+                    options: ["Jesus' death", "Jesus' birth", "Jesus' resurrection", "Jesus' baptism"],
+                    answer: "B"
+                }
+            ];
+
+            // Format time display
+            const formatTime = (seconds) => {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            };
+
+            // Start exam timer
+            const startTimer = () => {
+                const timer = setInterval(() => {
+                    setExam(prev => {
+                        const newTimeRemaining = prev.timeRemaining - 1;
+                        
+                        if (newTimeRemaining <= 0) {
+                            clearInterval(timer);
+                            submitExam();
+                            return { ...prev, timeRemaining: 0 };
+                        }
+                        
+                        return { ...prev, timeRemaining: newTimeRemaining };
+                    });
+                }, 1000);
+
+                setExam(prev => ({ ...prev, timer, startTime: Date.now() }));
+            };
+
+            // Stop timer
+            const stopTimer = () => {
+                if (exam.timer) {
+                    clearInterval(exam.timer);
+                }
+            };
+
+            // Start exam
+            const startExam = (studentData, selectedSubjects) => {
+                let questions = [];
+                selectedSubjects.forEach(subject => {
+                    const subjectQuestions = QUESTIONS_BANK.filter(q => q.subject === subject);
+                    questions = [...questions, ...subjectQuestions.slice(0, 10)]; // 10 questions per subject
+                });
+
+                // Shuffle questions
+                questions = questions.sort(() => Math.random() - 0.5);
+
+                setExam(prev => ({
+                    ...prev,
+                    questions: questions.slice(0, 50),
+                    studentData,
+                    timeRemaining: 30 * 60,
+                    answers: {},
+                    current: 0
+                }));
+                
+                setCurrentPage('exam');
+                startTimer();
+            };
+
+            // Submit exam
+            const submitExam = () => {
+                stopTimer();
+                
+                const correctAnswers = exam.questions.filter((q, index) => 
+                    exam.answers[q.id] === q.answer
+                ).length;
+                
+                const score = correctAnswers * 8; // 8 marks per correct answer (50 × 8 = 400)
+                const timeUsed = 30 * 60 - exam.timeRemaining;
+
+                // Calculate subject breakdown
+                const breakdown = {};
+                exam.questions.forEach(q => {
+                    if (!breakdown[q.subject]) {
+                        breakdown[q.subject] = { total: 0, correct: 0, marks: 0 };
+                    }
+                    breakdown[q.subject].total++;
+                    if (exam.answers[q.id] === q.answer) {
+                        breakdown[q.subject].correct++;
+                        breakdown[q.subject].marks += 8;
+                    }
+                });
+
+                const result = {
+                    studentData: exam.studentData,
+                    score,
+                    totalQuestions: exam.questions.length,
+                    correctAnswers,
+                    timeUsed,
+                    breakdown,
+                    completedAt: new Date().toISOString(),
+                    questions: exam.questions,
+                    userAnswers: exam.answers
+                };
+
+                // Add to admin results
+                setAdminData(prev => ({
+                    ...prev,
+                    results: [...prev.results, result]
+                }));
+
+                setExam(prev => ({ ...prev, result }));
+                setCurrentPage('result');
+            };
+
+            // Handle answer selection
+            const selectAnswer = (questionId, answer) => {
+                setExam(prev => ({
+                    ...prev,
+                    answers: { ...prev.answers, [questionId]: answer }
+                }));
+            };
+
+            // Navigation functions
+            const nextQuestion = () => {
+                setExam(prev => ({
+                    ...prev,
+                    current: Math.min(prev.current + 1, prev.questions.length - 1)
+                }));
+            };
+
+            const prevQuestion = () => {
+                setExam(prev => ({
+                    ...prev,
+                    current: Math.max(prev.current - 1, 0)
+                }));
+            };
+
+            const goToQuestion = (index) => {
+                setExam(prev => ({ ...prev, current: index }));
+            };
+
+            // Download PDF function
+            const downloadPDF = () => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const result = exam.result;
+                
+                // Header
+                doc.setFontSize(20);
+                doc.text('DLCF CHOBA Post UTME Mock CBT Results', 20, 30);
+                
+                doc.setFontSize(12);
+                doc.text(`Student: ${result.studentData.fullName}`, 20, 50);
+                doc.text(`Phone: ${result.studentData.phone}`, 20, 60);
+                doc.text(`Email: ${result.studentData.email}`, 20, 70);
+                doc.text(`Score: ${result.score}/400 (${Math.round((result.correctAnswers / result.totalQuestions) * 100)}%)`, 20, 80);
+                doc.text(`Date: ${new Date(result.completedAt).toLocaleDateString()}`, 20, 90);
+                
+                // Subject breakdown
+                let yPos = 110;
+                doc.text('Subject Breakdown:', 20, yPos);
+                Object.entries(result.breakdown).forEach(([subject, info]) => {
+                    yPos += 10;
+                    doc.text(`${subject}: ${info.marks}/80 (${info.correct}/${info.total})`, 30, yPos);
+                });
+                
+                // Corrections
+                yPos += 20;
+                doc.text('Answer Corrections:', 20, yPos);
+                result.questions.forEach((question, index) => {
+                    if (yPos > 280) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    
+                    yPos += 10;
+                    const userAnswer = result.userAnswers[question.id] || 'No Answer';
+                    const isCorrect = result.userAnswers[question.id] === question.answer;
+                    const status = isCorrect ? '✓' : '✗';
+                    
+                    doc.text(`${index + 1}. ${question.subject} ${status}`, 20, yPos);
+                    yPos += 8;
+                    doc.text(`Your Answer: ${userAnswer}, Correct: ${question.answer}`, 30, yPos);
+                });
+                
+                doc.save(`${result.studentData.fullName}_CBT_Results.pdf`);
+            };
+
+            // Registration Component
+            const RegistrationForm = () => {
+                const [formData, setFormData] = useState({
+                    fullName: '',
+                    phone: '',
+                    email: '',
+                    address: '',
+                    subjects: []
+                });
+                const [message, setMessage] = useState('');
+
+                const handleSubjectToggle = (subject) => {
+                    setFormData(prev => ({
+                        ...prev,
+                        subjects: prev.subjects.includes(subject)
+                            ? prev.subjects.filter(s => s !== subject)
+                            : prev.subjects.length < 5 
+                                ? [...prev.subjects, subject]
+                                : prev.subjects
+                    }));
+                };
+
+                const handleSubmit = (e) => {
+                    e.preventDefault();
+                    
+                    if (!formData.fullName || !formData.phone || !formData.email || !formData.address) {
+                        setMessage('Please fill in all fields');
+                        return;
+                    }
+                    
+                    if (formData.subjects.length < 4 || formData.subjects.length > 5) {
+                        setMessage('Please select exactly 4 or 5 subjects');
+                        return;
+                    }
+
+                    // Add to admin students list
+                    setAdminData(prev => ({
+                        ...prev,
+                        students: [...prev.students, { ...formData, registeredAt: new Date().toISOString() }]
+                    }));
+
+                    startExam(formData, formData.subjects);
+                };
+
+                return (
+                    <div className="container">
+                        <div className="card">
+                            <div className="header">
+                                <div className="header-content">
+                                    <div className="logo">DLCF</div>
+                                    <h1>DLCF CHOBA Post UTME Mock CBT</h1>
+                                    <p>50 Questions • 30 Minutes • 400 Marks</p>
+                                </div>
+                            </div>
+                            
+                            <div style={{ padding: '40px' }}>
+                                <h2 style={{ marginBottom: '30px', textAlign: 'center', color: '#667eea' }}>
+                                    Student Registration
+                                </h2>
+                                
+                                <form onSubmit={handleSubmit}>
+                                    <div className="form-group">
+                                        <label>Full Name</label>
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            value={formData.fullName}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
+                                            placeholder="Enter your full name"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label>Phone Number</label>
+                                        <input
+                                            type="tel"
+                                            className="form-control"
+                                            value={formData.phone}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                                            placeholder="Enter your phone number"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label>Email Address</label>
+                                        <input
+                                            type="email"
+                                            className="form-control"
+                                            value={formData.email}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                                            placeholder="Enter your email address"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label>Address</label>
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            value={formData.address}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
+                                            placeholder="Enter your address"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label>Select 4 or 5 Subjects:</label>
+                                        <div className="subject-grid">
+                                            {SUBJECTS.map(subject => (
+                                                <button
+                                                    key={subject}
+                                                    type="button"
+                                                    className={`subject-btn ${formData.subjects.includes(subject) ? 'selected' : ''}`}
+                                                    onClick={() => handleSubjectToggle(subject)}
+                                                >
+                                                    {subject}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <p style={{ fontSize: '14px', color: '#666', marginTop: '10px' }}>
+                                            Selected: {formData.subjects.length}/5
+                                        </p>
+                                    </div>
+
+                                    {message && (
+                                        <div className="alert alert-error">
+                                            {message}
+                                        </div>
+                                    )}
+
+                                    <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
+                                        Register & Start Exam
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            // Exam Interface Component  
+            const ExamInterface = () => {
+                const currentQuestion = exam.questions[exam.current];
+
+                if (!currentQuestion) return <div>Loading...</div>;
+
+                const progress = ((exam.current + 1) / exam.questions.length) * 100;
+
+                return (
+                    <div className="container">
+                        {/* Header */}
+                        <div className="card" style={{ marginBottom: '20px' }}>
+                            <div style={{ padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div>
+                                    <strong>{exam.studentData?.fullName}</strong>
+                                    <br />
+                                    <small>Subjects: {exam.studentData?.subjects.join(', ')}</small>
+                                </div>
+                                <div className={`timer ${exam.timeRemaining < 300 ? 'warning' : ''}`}>
+                                    Time: {formatTime(exam.timeRemaining)}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Progress */}
+                        <div className="progress-bar">
+                            <div className="progress-fill" style={{ width: `${progress}%` }}></div>
+                        </div>
+
+                        {/* Question Navigation */}
+                        <div className="card" style={{ marginBottom: '20px' }}>
+                            <div style={{ padding: '20px' }}>
+                                <h4 style={{ marginBottom: '15px', color: '#667eea' }}>Question Navigation</h4>
+                                <div className="question-nav">
+                                    {exam.questions.map((_, index) => (
+                                        <button
+                                            key={index}
+                                            className={`nav-btn ${index === exam.current ? 'current' : ''} ${exam.answers[exam.questions[index].id] ? 'answered' : ''}`}
+                                            onClick={() => goToQuestion(index)}
+                                        >
+                                            {index + 1}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Question */}
+                        <div className="question-card">
+                            <div className="question-header">
+                                Question {exam.current + 1} - {currentQuestion.subject}
+                            </div>
+                            
+                            <p style={{ fontSize: '16px', lineHeight: '1.6', marginBottom: '25px', color: '#333' }}>
+                                {currentQuestion.text}
+                            </p>
+
+                            {/* Options */}
+                            <div>
+                                {currentQuestion.options.map((option, index) => {
+                                    const optionLetter = ['A', 'B', 'C', 'D'][index];
+                                    const isSelected = exam.answers[currentQuestion.id] === optionLetter;
+                                    
+                                    return (
+                                        <div
+                                            key={index}
+                                            className={`option ${isSelected ? 'selected' : ''}`}
+                                            onClick={() => selectAnswer(currentQuestion.id, optionLetter)}
+                                        >
+                                            <input
+                                                type="radio"
+                                                name={`question_${currentQuestion.id}`}
+                                                value={optionLetter}
+                                                checked={isSelected}
+                                                onChange={() => selectAnswer(currentQuestion.id, optionLetter)}
+                                            />
+                                            <span style={{ fontWeight: 'bold', color: '#667eea', minWidth: '20px' }}>
+                                                {optionLetter}.
+                                            </span>
+                                            <span style={{ color: '#333' }}>
+                                                {option}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Navigation */}
+                        <div className="card">
+                            <div style={{ padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <button
+                                    className="btn btn-secondary"
+                                    onClick={prevQuestion}
+                                    disabled={exam.current === 0}
+                                >
+                                    ← Previous
+                                </button>
+
+                                <div style={{ fontWeight: '600', color: '#667eea' }}>
+                                    Question {exam.current + 1} of {exam.questions.length}
+                                </div>
+
+                                {exam.current === exam.questions.length - 1 ? (
+                                    <button className="btn btn-danger" onClick={submitExam}>
+                                        Submit Exam
+                                    </button>
+                                ) : (
+                                    <button className="btn btn-primary" onClick={nextQuestion}>
+                                        Next →
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            // Results Component
+            const ResultsComponent = () => {
+                const [showCorrection, setShowCorrection] = useState(false);
+                const result = exam.result;
+                if (!result) return null;
+
+                const percentage = Math.round((result.correctAnswers / result.totalQuestions) * 100);
+                
+                if (showCorrection) {
+                    return (
+                        <div className="container">
+                            <div className="card">
+                                <div style={{ padding: '30px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
+                                        <h2 style={{ color: '#667eea', margin: 0 }}>Answer Corrections</h2>
+                                        <div>
+                                            <button className="btn btn-secondary" onClick={() => setShowCorrection(false)} style={{ marginRight: '10px' }}>
+                                                Back to Results
+                                            </button>
+                                            <button className="btn btn-success" onClick={downloadPDF}>
+                                                Download PDF
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+                                        {result.questions.map((question, index) => {
+                                            const userAnswer = result.userAnswers[question.id];
+                                            const isCorrect = userAnswer === question.answer;
+                                            
+                                            return (
+                                                <div key={question.id} className={`correction-item ${isCorrect ? 'correct' : 'wrong'}`}>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '15px' }}>
+                                                        <h4 style={{ color: '#667eea', margin: 0 }}>
+                                                            Question {index + 1} - {question.subject}
+                                                        </h4>
+                                                        <span style={{ 
+                                                            background: isCorrect ? '#28a745' : '#dc3545',
+                                                            color: 'white',
+                                                            padding: '4px 12px',
+                                                            borderRadius: '20px',
+                                                            fontSize: '12px',
+                                                            fontWeight: 'bold'
+                                                        }}>
+                                                            {isCorrect ? '✓ Correct' : '✗ Wrong'}
+                                                        </span>
+                                                    </div>
+                                                    
+                                                    <p style={{ marginBottom: '15px', color: '#333' }}>
+                                                        {question.text}
+                                                    </p>
+                                                    
+                                                    <div style={{ display: 'grid', gap: '8px' }}>
+                                                        {question.options.map((option, optIndex) => {
+                                                            const optionLetter = ['A', 'B', 'C', 'D'][optIndex];
+                                                            const isUserAnswer = userAnswer === optionLetter;
+                                                            const isCorrectAnswer = question.answer === optionLetter;
+                                                            
+                                                            let className = 'option-correction';
+                                                            if (isCorrectAnswer) className += ' correct-answer';
+                                                            else if (isUserAnswer && !isCorrect) className += ' user-answer';
+                                                            
+                                                            return (
+                                                                <div key={optIndex} className={className}>
+                                                                    <strong>{optionLetter}.</strong> {option}
+                                                                    {isCorrectAnswer && <span style={{ float: 'right' }}>✓ Correct Answer</span>}
+                                                                    {isUserAnswer && !isCorrect && <span style={{ float: 'right' }}>Your Answer</span>}
+                                                                </div>
+                                                            );
+                                                        })}
+                                                        {!userAnswer && (
+                                                            <div style={{ 
+                                                                padding: '10px 15px',
+                                                                background: 'rgba(255, 193, 7, 0.1)',
+                                                                color: '#856404',
+                                                                borderRadius: '8px',
+                                                                fontSize: '14px'
+                                                            }}>
+                                                                No answer selected
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                }
+
+                return (
+                    <div className="container">
+                        <div className="card">
+                            <div style={{ padding: '40px', textAlign: 'center' }}>
+                                <h2 style={{ color: '#667eea', marginBottom: '30px' }}>
+                                    Exam Results
+                                </h2>
+
+                                <div style={{
+                                    background: percentage >= 50 ? 
+                                        'linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, rgba(40, 167, 69, 0.05) 100%)' :
+                                        'linear-gradient(135deg, rgba(220, 53, 69, 0.1) 0%, rgba(220, 53, 69, 0.05) 100%)',
+                                    padding: '30px',
+                                    borderRadius: '15px',
+                                    border: `2px solid ${percentage >= 50 ? 'rgba(40, 167, 69, 0.2)' : 'rgba(220, 53, 69, 0.2)'}`,
+                                    marginBottom: '30px'
+                                }}>
+                                    <div style={{
+                                        fontSize: '4rem',
+                                        fontWeight: 'bold',
+                                        color: percentage >= 50 ? '#28a745' : '#dc3545',
+                                        marginBottom: '10px'
+                                    }}>
+                                        {percentage}%
+                                    </div>
+                                    <div style={{ fontSize: '1.2rem', color: '#333' }}>
+                                        Overall Score
+                                    </div>
+                                    <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#667eea', marginTop: '10px' }}>
+                                        {result.score}/400 Marks
+                                    </div>
+                                </div>
+
+                                <div className="stats-grid">
+                                    <div className="stat-card">
+                                        <div className="stat-number">{result.correctAnswers}</div>
+                                        <div>Correct Answers</div>
+                                        <small>out of 50</small>
+                                    </div>
+
+                                    <div className="stat-card">
+                                        <div className="stat-number">{Math.floor(result.timeUsed / 60)}</div>
+                                        <div>Minutes Used</div>
+                                        <small>out of 30</small>
+                                    </div>
+
+                                    <div className="stat-card">
+                                        <div className="stat-number">{Object.keys(result.breakdown).length}</div>
+                                        <div>Subjects</div>
+                                        <small>attempted</small>
+                                    </div>
+                                </div>
+
+                                <div className="result-breakdown">
+                                    <h3 style={{ marginBottom: '20px', color: '#667eea', textAlign: 'center' }}>
+                                        Subject Breakdown
+                                    </h3>
+                                    {Object.entries(result.breakdown).map(([subject, info]) => (
+                                        <div key={subject} className="subject-result">
+                                            <div>
+                                                <strong>{subject}</strong>
+                                                <br />
+                                                <small>{info.correct}/{info.total} correct</small>
+                                            </div>
+                                            <div style={{ textAlign: 'right' }}>
+                                                <div style={{ fontWeight: 'bold', color: '#667eea', fontSize: '1.2rem' }}>
+                                                    {info.marks}/80
+                                                </div>
+                                                <small>{Math.round((info.correct / info.total) * 100)}%</small>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                                    <button className="btn btn-primary" onClick={() => setShowCorrection(true)}>
+                                        View Corrections
+                                    </button>
+                                    
+                                    <button className="btn btn-success" onClick={downloadPDF}>
+                                        Download Results PDF
+                                    </button>
+                                    
+                                    <button 
+                                        className="btn btn-secondary"
+                                        onClick={() => {
+                                            setCurrentPage('auth');
+                                            setExam({
+                                                questions: [],
+                                                answers: {},
+                                                current: 0,
+                                                startTime: null,
+                                                timeRemaining: 30 * 60,
+                                                studentData: null,
+                                                timer: null,
+                                                showCorrection: false
+                                            });
+                                        }}
+                                    >
+                                        Take Another Exam
+                                    </button>
+                                    
+                                    <button className="btn" style={{ background: '#667eea', color: 'white' }} onClick={() => setCurrentPage('admin')}>
+                                        Admin Panel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            // Admin Panel Component
+            const AdminPanel = () => {
+                const [loginData, setLoginData] = useState({ username: '', password: '' });
+                const [loginError, setLoginError] = useState('');
+                const [activeTab, setActiveTab] = useState('overview');
+
+                const handleLogin = (e) => {
+                    e.preventDefault();
+                    if (loginData.username === 'admin' && loginData.password === 'admin123') {
+                        setAdminData(prev => ({ ...prev, isLoggedIn: true }));
+                        setLoginError('');
+                    } else {
+                        setLoginError('Invalid credentials. Use admin/admin123');
+                    }
+                };
+
+                const downloadReport = () => {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    
+                    // Header
+                    doc.setFontSize(20);
+                    doc.text('DLCF CBT Mock Examination Report', 20, 30);
+                    
+                    // Summary
+                    doc.setFontSize(14);
+                    doc.text('Summary:', 20, 50);
+                    doc.setFontSize(12);
+                    doc.text(`Total Registrations: ${adminData.students.length}`, 20, 65);
+                    doc.text(`Completed Exams: ${adminData.results.length}`, 20, 75);
+                    
+                    if (adminData.results.length > 0) {
+                        const avgScore = Math.round(adminData.results.reduce((acc, r) => acc + (r.correctAnswers / r.totalQuestions), 0) / adminData.results.length * 100);
+                        doc.text(`Average Score: ${avgScore}%`, 20, 85);
+                    }
+                    
+                    // Top performers
+                    if (adminData.results.length > 0) {
+                        const sortedResults = [...adminData.results].sort((a, b) => b.score - a.score);
+                        doc.text('Top 10 Performers:', 20, 105);
+                        
+                        let yPos = 120;
+                        sortedResults.slice(0, 10).forEach((result, index) => {
+                            const percentage = Math.round((result.correctAnswers / result.totalQuestions) * 100);
+                            doc.text(`${index + 1}. ${result.studentData.fullName} - ${result.score}/400 (${percentage}%)`, 30, yPos);
+                            yPos += 10;
+                        });
+                    }
+                    
+                    doc.save('DLCF_CBT_Report.pdf');
+                };
+
+                const getBestStudents = () => {
+                    return [...adminData.results]
+                        .sort((a, b) => b.score - a.score)
+                        .slice(0, 10);
+                };
+
+                if (!adminData.isLoggedIn) {
+                    return (
+                        <div className="container">
+                            <div className="card" style={{ maxWidth: '400px', margin: '0 auto' }}>
+                                <div className="header">
+                                    <div className="header-content">
+                                        <h2>Admin Login</h2>
+                                    </div>
+                                </div>
+                                
+                                <div style={{ padding: '40px' }}>
+                                    <form onSubmit={handleLogin}>
+                                        <div className="form-group">
+                                            <label>Username</label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                value={loginData.username}
+                                                onChange={(e) => setLoginData(prev => ({ ...prev, username: e.target.value }))}
+                                                placeholder="Enter username"
+                                                required
+                                            />
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label>Password</label>
+                                            <input
+                                                type="password"
+                                                className="form-control"
+                                                value={loginData.password}
+                                                onChange={(e) => setLoginData(prev => ({ ...prev, password: e.target.value }))}
+                                                placeholder="Enter password"
+                                                required
+                                            />
+                                        </div>
+
+                                        {loginError && (
+                                            <div className="alert alert-error">
+                                                {loginError}
+                                            </div>
+                                        )}
+
+                                        <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
+                                            Login
+                                        </button>
+                                    </form>
+                                    
+                                    <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '12px', color: '#666' }}>
+                                        Demo: admin / admin123
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                }
+
+                return (
+                    <div className="container">
+                        <div className="card">
+                            <div className="header">
+                                <div className="header-content">
+                                    <h2>Admin Dashboard</h2>
+                                    <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
+                                        <button className="btn btn-secondary" onClick={() => setCurrentPage('auth')}>
+                                            Back to Registration
+                                        </button>
+                                        <button className="btn btn-danger" onClick={() => setAdminData(prev => ({ ...prev, isLoggedIn: false }))}>
+                                            Logout
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style={{ padding: '30px' }}>
+                                {/* Statistics */}
+                                <div className="stats-grid">
+                                    <div className="stat-card">
+                                        <div className="stat-number">{adminData.students.length}</div>
+                                        <div>Total Registrations</div>
+                                    </div>
+
+                                    <div className="stat-card">
+                                        <div className="stat-number">{adminData.results.length}</div>
+                                        <div>Completed Exams</div>
+                                    </div>
+
+                                    <div className="stat-card">
+                                        <div className="stat-number">
+                                            {adminData.results.length > 0 
+                                                ? Math.round(adminData.results.reduce((acc, r) => acc + (r.correctAnswers / r.totalQuestions), 0) / adminData.results.length * 100)
+                                                : 0}%
+                                        </div>
+                                        <div>Average Score</div>
+                                    </div>
+
+                                    <div className="stat-card">
+                                        <div className="stat-number">{getBestStudents().length > 0 ? getBestStudents()[0].score : 0}</div>
+                                        <div>Highest Score</div>
+                                    </div>
+                                </div>
+
+                                {/* Tab Navigation */}
+                                <div className="tab-navigation">
+                                    <button 
+                                        className={`tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('overview')}
+                                    >
+                                        Overview
+                                    </button>
+                                    <button 
+                                        className={`tab-btn ${activeTab === 'students' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('students')}
+                                    >
+                                        Students ({adminData.students.length})
+                                    </button>
+                                    <button 
+                                        className={`tab-btn ${activeTab === 'results' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('results')}
+                                    >
+                                        Results ({adminData.results.length})
+                                    </button>
+                                    <button 
+                                        className={`tab-btn ${activeTab === 'top10' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('top10')}
+                                    >
+                                        Top 10
+                                    </button>
+                                </div>
+
+                                {/* Tab Content */}
+                                {activeTab === 'overview' && (
+                                    <div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                            <h3>System Overview</h3>
+                                            <button className="btn btn-success" onClick={downloadReport}>
+                                                Download Report
+                                            </button>
+                                        </div>
+                                        
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
+                                            <div className="result-breakdown">
+                                                <h4>Recent Activity</h4>
+                                                {adminData.results.slice(-5).map((result, index) => (
+                                                    <div key={index} style={{ padding: '10px 0', borderBottom: '1px solid #eee' }}>
+                                                        <strong>{result.studentData.fullName}</strong> scored {result.score}/400
+                                                        <br />
+                                                        <small>{new Date(result.completedAt).toLocaleString()}</small>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            
+                                            <div className="result-breakdown">
+                                                <h4>Subject Performance</h4>
+                                                {adminData.results.length > 0 && (() => {
+                                                    const subjectStats = {};
+                                                    adminData.results.forEach(result => {
+                                                        Object.entries(result.breakdown).forEach(([subject, info]) => {
+                                                            if (!subjectStats[subject]) {
+                                                                subjectStats[subject] = { total: 0, correct: 0, count: 0 };
+                                                            }
+                                                            subjectStats[subject].total += info.total;
+                                                            subjectStats[subject].correct += info.correct;
+                                                            subjectStats[subject].count++;
+                                                        });
+                                                    });
+                                                    
+                                                    return Object.entries(subjectStats).map(([subject, stats]) => (
+                                                        <div key={subject} style={{ padding: '10px 0', borderBottom: '1px solid #eee' }}>
+                                                            <strong>{subject}</strong>
+                                                            <br />
+                                                            <small>{Math.round((stats.correct / stats.total) * 100)}% average</small>
+                                                        </div>
+                                                    ));
+                                                })()}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {activeTab === 'students' && (
+                                    <div>
+                                        <h3 style={{ marginBottom: '20px' }}>Registered Students</h3>
+                                        {adminData.students.length > 0 ? (
+                                            <div style={{ overflowX: 'auto' }}>
+                                                <table className="admin-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Name</th>
+                                                            <th>Phone</th>
+                                                            <th>Email</th>
+                                                            <th>Subjects</th>
+                                                            <th>Registered</th>
+                                                            <th>Status</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {adminData.students.map((student, index) => {
+                                                            const hasCompleted = adminData.results.some(r => r.studentData.email === student.email);
+                                                            return (
+                                                                <tr key={index}>
+                                                                    <td>{index + 1}</td>
+                                                                    <td>{student.fullName}</td>
+                                                                    <td>{student.phone}</td>
+                                                                    <td>{student.email}</td>
+                                                                    <td>{student.subjects.join(', ')}</td>
+                                                                    <td>{new Date(student.registeredAt).toLocaleDateString()}</td>
+                                                                    <td>
+                                                                        <span style={{
+                                                                            padding: '4px 12px',
+                                                                            borderRadius: '20px',
+                                                                            fontSize: '12px',
+                                                                            fontWeight: 'bold',
+                                                                            background: hasCompleted ? '#28a745' : '#ffc107',
+                                                                            color: hasCompleted ? 'white' : '#333'
+                                                                        }}>
+                                                                            {hasCompleted ? 'Completed' : 'Pending'}
+                                                                        </span>
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        ) : (
+                                            <div className="alert alert-error">No students registered yet.</div>
+                                        )}
+                                    </div>
+                                )}
+
+                                {activeTab === 'results' && (
+                                    <div>
+                                        <h3 style={{ marginBottom: '20px' }}>Exam Results</h3>
+                                        {adminData.results.length > 0 ? (
+                                            <div style={{ overflowX: 'auto' }}>
+                                                <table className="admin-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Name</th>
+                                                            <th>Phone</th>
+                                                            <th>Score</th>
+                                                            <th>Percentage</th>
+                                                            <th>Time Used</th>
+                                                            <th>Subjects</th>
+                                                            <th>Completed</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {adminData.results
+                                                            .sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt))
+                                                            .map((result, index) => {
+                                                                const percentage = Math.round((result.correctAnswers / result.totalQuestions) * 100);
+                                                                return (
+                                                                    <tr key={index}>
+                                                                        <td>{index + 1}</td>
+                                                                        <td>{result.studentData.fullName}</td>
+                                                                        <td>{result.studentData.phone}</td>
+                                                                        <td style={{ fontWeight: 'bold' }}>
+                                                                            {result.score}/400
+                                                                        </td>
+                                                                        <td style={{ 
+                                                                            color: percentage >= 50 ? '#28a745' : '#dc3545',
+                                                                            fontWeight: 'bold'
+                                                                        }}>
+                                                                            {percentage}%
+                                                                        </td>
+                                                                        <td>
+                                                                            {Math.floor(result.timeUsed / 60)}m {result.timeUsed % 60}s
+                                                                        </td>
+                                                                        <td>{result.studentData.subjects.join(', ')}</td>
+                                                                        <td>{new Date(result.completedAt).toLocaleString()}</td>
+                                                                    </tr>
+                                                                );
+                                                            })}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        ) : (
+                                            <div className="alert alert-error">No exam results yet.</div>
+                                        )}
+                                    </div>
+                                )}
+
+                                {activeTab === 'top10' && (
+                                    <div>
+                                        <h3 style={{ marginBottom: '20px' }}>Top 10 Performers</h3>
+                                        {getBestStudents().length > 0 ? (
+                                            <div style={{ display: 'grid', gap: '15px' }}>
+                                                {getBestStudents().map((result, index) => {
+                                                    const percentage = Math.round((result.correctAnswers / result.totalQuestions) * 100);
+                                                    return (
+                                                        <div key={index} className="result-breakdown">
+                                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                                <div>
+                                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                                                        <div style={{
+                                                                            width: '40px',
+                                                                            height: '40px',
+                                                                            borderRadius: '50%',
+                                                                            background: index < 3 ? 
+                                                                                (index === 0 ? 'linear-gradient(135deg, #FFD700, #FFA500)' :
+                                                                                 index === 1 ? 'linear-gradient(135deg, #C0C0C0, #A9A9A9)' :
+                                                                                 'linear-gradient(135deg, #CD7F32, #B8860B)') :
+                                                                                'linear-gradient(135deg, #667eea, #764ba2)',
+                                                                            color: 'white',
+                                                                            display: 'flex',
+                                                                            alignItems: 'center',
+                                                                            justifyContent: 'center',
+                                                                            fontWeight: 'bold',
+                                                                            fontSize: '18px'
+                                                                        }}>
+                                                                            {index + 1}
+                                                                        </div>
+                                                                        <div>
+                                                                            <strong style={{ fontSize: '18px' }}>{result.studentData.fullName}</strong>
+                                                                            <br />
+                                                                            <small>{result.studentData.phone}</small>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div style={{ textAlign: 'right' }}>
+                                                                    <div style={{ 
+                                                                        fontSize: '24px',
+                                                                        fontWeight: 'bold',
+                                                                        color: percentage >= 50 ? '#28a745' : '#dc3545'
+                                                                    }}>
+                                                                        {result.score}/400
+                                                                    </div>
+                                                                    <div style={{ color: '#666' }}>
+                                                                        {percentage}% • {Math.floor(result.timeUsed / 60)}min
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div style={{ marginTop: '15px', fontSize: '14px', color: '#666' }}>
+                                                                <strong>Subjects:</strong> {result.studentData.subjects.join(', ')}
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        ) : (
+                                            <div className="alert alert-error">No results available yet.</div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            // Main App Component
+            return (
+                <div>
+                    {currentPage === 'auth' && <RegistrationForm />}
+                    {currentPage === 'exam' && <ExamInterface />}
+                    {currentPage === 'result' && <ResultsComponent />}
+                    {currentPage === 'admin' && <AdminPanel />}
+
+                    {/* Floating Admin Button */}
+                    {currentPage === 'auth' && (
+                        <button
+                            className="floating-admin"
+                            onClick={() => setCurrentPage('admin')}
+                        >
+                            Admin Panel
+                        </button>
+                    )}
+                </div>
+            );
+        };
+
+        ReactDOM.render(<CBTSystem />, document.getElementById('root'));
+    </script>
+</body>
+</html>
